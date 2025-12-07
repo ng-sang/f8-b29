@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-100 flex justify-center min-h-screen font-sans">
+
+    <div class="w-[95%] md:w-[80%] py-10 flex flex-col gap-6 relative">
+        <h1 class="text-4xl font-bold text-center text-blue-700">Blogs</h1>
+
+        <!-- THANH CÔNG CỤ -->
+        <div class="sticky top-0 z-10 bg-gray-100 pb-4 pt-2 shadow-sm border-b mb-2">
+            <div class="flex flex-col md:flex-row justify-between gap-4 flex-wrap ">
+                <!-- Ô tìm kiếm -->
+                <div class="relative w-full  ">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="search-input" 
+                           class="w-full border border-gray-300 rounded-lg h-[45px] pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition" 
+                           placeholder="Search...">
+                </div>
+
+                <!-- Các nút hành động -->
+                <div class="flex items-center gap-2 flex-wrap w-full">
+                    <button onclick="openAddModal()" 
+                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition shadow flex items-center gap-2">
+                        Thêm
+                    </button>
+                    <button id="sort-newest" class="border border-blue-600 text-blue-600 bg-white px-4 py-2 rounded-lg hover:bg-blue-50 transition">
+                        Mới nhất
+                    </button>
+                    <button id="sort-oldest" class="border border-gray-400 text-gray-600 bg-white px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+                         Cũ nhất
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DANH SÁCH BÀI VIẾT  -->
+        <div id="blog-list-container" class="flex flex-col gap-3">
+            <!-- Loading ban đầu -->
+            <div class="text-center py-10">
+                <div class="loader mx-auto"></div>
+                <p class="mt-2 text-gray-500">Đang tải dữ liệu...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI TIẾT -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-center items-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden relative animate-fade-in flex flex-col max-h-[90vh]">
+            
+            <div class="flex justify-between items-center p-4 border-b bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-600">Nội dung bài viết</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-red-500 text-2xl transition">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <div id="modal-loading" class="hidden flex flex-col justify-center items-center h-64">
+                <div class="loader mb-3"></div>
+                <p class="text-gray-500">Đang tải...</p>
+            </div>
+
+            <div id="modal-content" class="p-6 overflow-y-auto hidden">
+                <!-- Đã xóa hiển thị ID ở đây -->
+                <h2 id="modal-title" class="text-2xl md:text-3xl font-bold text-gray-800 mb-4 leading-tight"></h2>
+                <p id="modal-body" class="text-gray-700 text-lg leading-relaxed whitespace-pre-line mb-6"></p>
+
+                <div class="flex justify-end gap-3 border-t pt-4">
+                    <button id="modal-edit-btn" class="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition flex items-center gap-2">
+                        <i class="fa-solid fa-pen"></i> Sửa
+                    </button>
+                    <button id="modal-delete-btn" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition flex items-center gap-2">
+                        <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM :THÊM / SỬA -->
+    <div id="form-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-center items-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl overflow-hidden relative animate-fade-in">
+            <div class="p-6">
+                <h2 id="form-title" class="text-2xl font-bold mb-6 text-gray-800">Thêm bài viết mới</h2>
+                <form id="post-form" onsubmit="handleSavePost(event)">
+                    <input type="hidden" id="post-id"> 
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Tiêu đề</label>
+                        <input type="text" id="input-title" required 
+                               class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="Nhập tiêu đề...">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nội dung</label>
+                        <textarea id="input-body" rows="6" required 
+                                  class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  placeholder="Nhập nội dung..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeFormModal()" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">Hủy</button>
+                        <button type="submit" id="btn-save" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-save"></i> Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
